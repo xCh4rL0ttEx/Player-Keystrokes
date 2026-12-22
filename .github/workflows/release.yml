@@ -1,0 +1,22 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: ./gradlew build
+      - run: |
+          files=$(ls plugin/build/libs/Player-Keystrokes-Plugin-*.jar mod/build/libs/Player-Keystrokes-Mod-*.jar | grep -v sources)
+          gh release upload "$TAG" $files --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

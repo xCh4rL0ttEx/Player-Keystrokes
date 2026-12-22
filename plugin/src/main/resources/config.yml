@@ -1,0 +1,17 @@
+# Player Keystrokes
+
+# Show players their own keys when they first join. They can still use /keystrokes to turn it on or off.
+show-own-by-default: false
+
+# Players in spectator mode who spectate someone (by clicking on them) see that player's keys.
+spectators: true
+
+# Show clicks per second next to LMB and RMB.
+show-cps: true
+
+# Colours of keys that are held down and keys that aren't, as hex.
+pressed-colour: "#FFFFFF"
+released-colour: "#555555"
+
+# How often the action bar updates, in ticks (20 ticks is a second). Lower is smoother.
+update-ticks: 2
