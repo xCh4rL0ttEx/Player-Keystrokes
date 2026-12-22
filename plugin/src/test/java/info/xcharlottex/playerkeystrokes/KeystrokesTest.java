@@ -29,7 +29,7 @@ class KeystrokesTest {
         UUID id = UUID.randomUUID();
         for (int i = 0; i < 8; i++) clicks.left(id, 1000 + i * 100);
         assertEquals(8, clicks.leftCps(id, 1800));
-        assertEquals(3, clicks.leftCps(id, 2550));
+        assertEquals(2, clicks.leftCps(id, 2550));
         assertTrue(clicks.leftDown(id, 1750));
         assertFalse(clicks.leftDown(id, 2000));
         assertEquals(0, clicks.rightCps(id, 2000));
