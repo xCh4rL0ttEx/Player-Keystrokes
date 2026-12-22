@@ -226,7 +226,7 @@ public final class KeystrokesScreen extends Screen {
     @Override
     public void onClose() {
         c.save();
-        minecraft.setScreenAndShow(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     private final class Slider extends AbstractSliderButton {

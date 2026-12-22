@@ -21,7 +21,8 @@ It comes in two parts. Use either one, or both:
 | --- | --- | --- |
 | For | Server owners | Normal players |
 | Runs on | A Paper server | Your own game, with Fabric |
-| Shows keys | On the action bar | As boxes on your screen |
+| Shows keys | On the action bar, a boss bar or the sidebar | As boxes on your screen |
+| Players can change | Colours, where it shows, style, clicks per second | Colours, see-through, size, position, style and what's shown |
 | Players need to install anything | No | Yes, the mod |
 | See other players' keys | Yes | No, only your own |
 
@@ -29,7 +30,7 @@ Both are for Minecraft Java 26.3 and need Java 25.
 
 ## The plugin (for servers)
 
-Players see their keys on the action bar, just above the hotbar. Keys that are held down light up in bold white, and the rest stay grey.
+Players see their keys on the action bar, just above the hotbar. Keys that are held down light up in bold, and the rest stay grey. Each player can change how it looks and where it shows with `/keystrokes settings`.
 
 <img src="images/plugin.png" alt="A staff member watching CaveGoose's keys on the action bar, with W, D, Sprint and LMB held">
 
@@ -48,6 +49,25 @@ This is a drawn preview with a made-up player, so it may look slightly different
 
 When you're watching someone else, their name is shown at the start of the line.
 
+### Making it your own
+
+`/keystrokes settings` opens a menu where each player picks their own look. It's saved, so it stays the same after they leave and rejoin.
+
+| Setting | Choices |
+| --- | --- |
+| Pressed colour | White, light grey, grey, black, aqua, Sentinel blue, green, yellow, gold, red, pink or purple |
+| Released colour | The same colours |
+| Shown on | The action bar, a boss bar at the top of the screen, or the sidebar on the right |
+| Style | Compact (`W A S D`) or arrows (`▲ ◀ ▼ ▶`) |
+| Clicks per second | On or off |
+| Show my keys | On or off |
+
+Left-click a setting to go forwards through the choices, and right-click to go back. A preview at the top of the menu shows how it will look, and **Reset** puts everything back to the server's defaults.
+
+<img src="images/displays.png" alt="The three places keys can show: a boss bar at the top, the sidebar on the right and the action bar above the hotbar">
+
+The sidebar uses the scoreboard on the right of the screen, so while it's showing keys it takes the place of any other sidebar from another plugin. That comes back when you switch to the action bar or boss bar, or turn your keys off.
+
 ### Commands
 
 - `/keystrokes` turns your own keys on or off. `/keystrokes on` and `/keystrokes off` work too
@@ -60,6 +80,7 @@ When you're watching someone else, their name is shown at the start of the line.
 | --- | --- |
 | `/keystrokes` | Turns your own keys on or off |
 | `/keystrokes on` or `off` | Turns your own keys on or off |
+| `/keystrokes settings` | Opens the menu to change how your keys look |
 | `/keystrokes watch <player>` | Shows that player's keys on your action bar |
 | `/keystrokes watch off` | Stops watching |
 | `/keystrokes reload` | Reloads the config |
@@ -96,15 +117,24 @@ Nothing is ever shown to the player being watched, so they won't know.
 | --- | --- | --- |
 | `show-own-by-default` | Show players their own keys when they first join | `false` |
 | `spectators` | Spectators see the keys of who they spectate | `true` |
-| `show-cps` | Show clicks per second | `true` |
-| `pressed-colour` | Colour of held keys | `#FFFFFF` |
-| `released-colour` | Colour of keys that aren't held | `#555555` |
+| `defaults.pressed-colour` | Colour of held keys, as hex | `#FFFFFF` |
+| `defaults.released-colour` | Colour of keys that aren't held, as hex | `#555555` |
+| `defaults.display` | `action-bar`, `boss-bar` or `sidebar` | `action-bar` |
+| `defaults.style` | `compact` or `arrows` | `compact` |
+| `defaults.show-cps` | Show clicks per second | `true` |
+| `players-can-change.colours` | Let players pick their own colours | `true` |
+| `players-can-change.display` | Let players pick where keys show | `true` |
+| `players-can-change.style` | Let players pick the style | `true` |
+| `players-can-change.cps` | Let players turn clicks per second on or off | `true` |
 | `update-ticks` | How often it updates (20 is once a second) | `2` |
+
+The `defaults` are what players get until they change something. Set any `players-can-change` setting to `false` to lock it to the default for everyone. Locked settings show as "Locked by the server" in the menu. Configs from version 0.1.0 still work, their colours and clicks per second become the new defaults.
 
 ### Good to know
 
 - The server only hears about a right click when it does something, like using an item, placing a block or clicking a block or mob. A right click at nothing with an empty hand doesn't count.
-- The action bar is shared, so another plugin that uses it at the same time can flicker with this one.
+- The action bar is shared, so another plugin that uses it at the same time can flicker with this one. If that happens, the boss bar or sidebar avoids it.
+- The action bar, boss bar and sidebar can't be see-through or dragged around, because Minecraft doesn't let servers do that. The mod can.
 
 ## The mod (for players)
 
@@ -114,21 +144,39 @@ The classic keystrokes on your screen: W, A, S and D, LMB and RMB with clicks pe
 
 This is a drawn preview, so it may look slightly different in the game.
 
-- **K** shows or hides it
-- **J** moves it to the next corner of the screen
+| Key | What it does |
+| --- | --- |
+| **O** | Opens the settings |
+| **K** | Shows or hides the keystrokes |
+| **J** | Moves them to the next corner of the screen |
 
-You can change both keys in Options, Controls, Key Binds, under Player Keystrokes.
+You can change all three in Options, Controls, Key Binds, under Player Keystrokes. If you have [Mod Menu](https://modrinth.com/mod/modmenu), the settings are also on the Config button next to Player Keystrokes in the mods list. Mod Menu isn't needed.
 
 ### Settings
 
-Your choices are saved in `config/player-keystrokes.json` in your Minecraft folder. You can edit it with any text editor while the game is closed:
+<img src="images/styles.png" alt="Four looks: Classic, Sentinel Blue with rounded corners, Purple with an outline, and Red with Shift and Sprint boxes">
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| `enabled` | Whether the keystrokes are showing | `true` |
-| `corner` | `0` top left, `1` top right, `2` bottom left, `3` bottom right | `0` |
-| `showCps` | Show clicks per second under LMB and RMB | `true` |
-| `showSpace` | Show the space bar | `true` |
+The settings screen has two tabs. A live copy of your keystrokes stays on screen while you change things, pressing keys by itself so you can see both colours.
+
+**Look**
+
+- **Preset:** Classic, Sentinel Blue, Purple, Red, Green or Rainbow
+- **Rainbow:** colours that slowly cycle through the rainbow
+- **Colours:** type any hex colour, like `#1E6FD9`, for the background, pressed background, text and pressed text. A colour turns red while it isn't a real colour yet
+- **See-through:** how much you can see through the keys, from 0% (solid) to 100% (invisible), with its own slider for pressed keys
+- **Rounded corners**, **Outline** and **Text shadow**
+- **Fade:** keys fade back out when let go instead of changing straight away
+
+**Layout**
+
+- **Drag the keystrokes** anywhere on the screen. They stay in the same spot if you resize the window
+- **Size:** 50% to 200%
+- **Move to a corner:** jumps to the next corner
+- **What's shown:** turn W A S D, the mouse buttons, clicks per second and the space bar on or off, or add **Shift** and **Sprint** boxes
+- **Shown:** the same as pressing K
+- **Reset everything** goes back to how it was when you first installed it
+
+Everything is saved in `config/player-keystrokes.json` in your Minecraft folder as soon as you close the settings.
 
 They're hidden when you press F1 to hide the HUD, like the rest of the screen.
 
@@ -172,6 +220,12 @@ You need Java 25. Then run:
 The plugin ends up in `plugin/build/libs` and the mod in `mod/build/libs`. The plugin is written in Java and Kotlin, and the mod in Java.
 
 ## Changelog
+
+### 0.2.0
+
+- Mod: a settings screen (**O**, or through Mod Menu) with presets, any hex colour, rainbow, see-through sliders, size, drag to move, rounded corners, outline, text shadow, fade, and turning each part on or off, plus Shift and Sprint boxes
+- Plugin: `/keystrokes settings` for each player's own colours, where keys show (action bar, boss bar or sidebar), compact or arrows style and clicks per second
+- Plugin: server defaults and the option to lock any setting
 
 ### 0.1.0
 

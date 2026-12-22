@@ -90,7 +90,7 @@ public final class KeystrokesMod implements ClientModInitializer {
             config.save();
         }
         while (settings.consumeClick()) {
-            if (!KeystrokesScreen.open) mc.setScreenAndShow(new KeystrokesScreen(null));
+            if (mc.gui.screen() == null) mc.gui.setScreen(new KeystrokesScreen(null));
         }
     }
 }
