@@ -17,7 +17,7 @@ jobs:
       - if: always()
         run: |
           jar=$(find ~/.gradle/caches -name 'minecraft-*.jar' -path '*fabric-loom*' | tr '\n' ':')
-          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.Button 'net.minecraft.client.gui.components.Button$Builder' net.minecraft.client.gui.components.AbstractSliderButton net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.EditBox net.minecraft.client.gui.components.events.GuiEventListener net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.MouseButtonInfo net.minecraft.client.gui.components.Renderable net.minecraft.util.ARGB net.minecraft.client.gui.Font; do echo "=== $c"; javap -cp "$jar" "$c" 2>&1 | grep -vE "^\s*(private|static final)" | head -120; done
+          for c in net.minecraft.client.Minecraft net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.Button 'net.minecraft.client.gui.components.Button$Builder' net.minecraft.client.gui.components.AbstractSliderButton net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.EditBox net.minecraft.client.gui.components.events.GuiEventListener net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.MouseButtonInfo net.minecraft.client.gui.components.Renderable net.minecraft.util.ARGB net.minecraft.client.gui.Font; do echo "=== $c"; javap -cp "$jar" "$c" 2>&1 | grep -vE "^\s*(private|static final)" | head -120; done
       - uses: actions/upload-artifact@v7
         with:
           name: Player-Keystrokes

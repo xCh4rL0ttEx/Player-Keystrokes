@@ -12,6 +12,8 @@ import org.bukkit.entity.Player
 /** /keystrokes [on|off|watch <player>|watch off|reload] */
 internal class KeystrokesCommand(private val plugin: PlayerKeystrokes) : TabExecutor {
 
+    private val menu = SettingsMenu(plugin)
+
     private val tag = Component.textOfChildren(
         text("[", NamedTextColor.WHITE), text("Keystrokes", NamedTextColor.AQUA), text("] ", NamedTextColor.WHITE))
 
@@ -31,7 +33,8 @@ internal class KeystrokesCommand(private val plugin: PlayerKeystrokes) : TabExec
             "on" -> setOwn(player, true)
             "off" -> setOwn(player, false)
             "watch" -> watch(player, args.getOrNull(1))
-            else -> tell(player, "Use /$label, /$label on, /$label off or /$label watch <player>.")
+            "settings", "menu" -> menu.open(player)
+            else -> tell(player, "Use /$label, /$label on, /$label off, /$label settings or /$label watch <player>.")
         }
         return true
     }
@@ -55,7 +58,7 @@ internal class KeystrokesCommand(private val plugin: PlayerKeystrokes) : TabExec
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<out String>): List<String> {
         val options = when (args.size) {
             1 -> buildList {
-                addAll(listOf("on", "off"))
+                addAll(listOf("on", "off", "settings"))
                 if (sender.hasPermission("playerkeystrokes.watch")) add("watch")
                 if (sender.hasPermission("playerkeystrokes.reload")) add("reload")
             }

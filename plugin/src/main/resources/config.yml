@@ -6,12 +6,25 @@ show-own-by-default: false
 # Players in spectator mode who spectate someone (by clicking on them) see that player's keys.
 spectators: true
 
-# Show clicks per second next to LMB and RMB.
-show-cps: true
+# How it looks for players who haven't changed anything in /keystrokes settings.
+defaults:
+  # Colours of keys that are held down and keys that aren't, as hex.
+  pressed-colour: "#FFFFFF"
+  released-colour: "#555555"
+  # Where the keys show: action-bar, boss-bar or sidebar
+  display: action-bar
+  # compact shows W A S D, arrows shows ▲ ◀ ▼ ▶
+  style: compact
+  # Show clicks per second next to LMB and RMB.
+  show-cps: true
 
-# Colours of keys that are held down and keys that aren't, as hex.
-pressed-colour: "#FFFFFF"
-released-colour: "#555555"
+# What players can change for themselves in /keystrokes settings.
+# Set any of these to false to lock it to the defaults above.
+players-can-change:
+  colours: true
+  display: true
+  style: true
+  cps: true
 
-# How often the action bar updates, in ticks (20 ticks is a second). Lower is smoother.
+# How often the keys update, in ticks (20 ticks is a second). Lower is smoother.
 update-ticks: 2

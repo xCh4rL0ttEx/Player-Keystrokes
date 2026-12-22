@@ -5,18 +5,18 @@ main: info.xcharlottex.playerkeystrokes.PlayerKeystrokes
 api-version: "26.3"
 author: xCh4rL0ttEx
 website: https://xcharlottex.info
-description: Shows the keys and clicks players press, on the action bar
+description: Shows the keys and clicks players press, on the action bar, a boss bar or the sidebar
 libraries:
   - org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
 commands:
   keystrokes:
-    description: Show your keystrokes, or watch someone else's
-    usage: /keystrokes [on|off|watch <player>|reload]
+    description: Show your keystrokes, change how they look, or watch someone else's
+    usage: /keystrokes [on|off|settings|watch <player>|reload]
     aliases: [keys, ks]
     permission: playerkeystrokes.use
 permissions:
   playerkeystrokes.use:
-    description: Show your own keystrokes
+    description: Show your own keystrokes and change how they look
     default: true
   playerkeystrokes.watch:
     description: Watch any player's keystrokes with /keystrokes watch <player>

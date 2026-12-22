@@ -24,6 +24,23 @@ class KeystrokesTest {
     }
 
     @Test
+    void arrowsAndRows() {
+        Layout arrows = new Layout(NamedTextColor.WHITE, NamedTextColor.DARK_GRAY, true, Layout.Style.ARROWS);
+        assertEquals("▲ ◀ ▼ ▶  Jump  Sneak  Sprint  LMB 0 | RMB 0", plain(arrows.line(Keys.NONE, null)));
+        assertEquals(4, arrows.rows(Keys.NONE).size());
+        assertEquals("LMB 0 | RMB 0", plain(arrows.rows(Keys.NONE).get(3)));
+    }
+
+    @Test
+    void coloursGoRound() {
+        assertEquals("#AAAAAA", Prefs.step("#FFFFFF", false));
+        assertEquals("#AA00AA", Prefs.step("#FFFFFF", true));
+        assertEquals("#FFFFFF", Prefs.step("#123456", false));
+        assertEquals(Prefs.Display.BOSS_BAR, Prefs.parse(Prefs.Display.class, "boss-bar", Prefs.Display.ACTION_BAR));
+        assertEquals(Layout.Style.COMPACT, Prefs.parse(Layout.Style.class, "nonsense", Layout.Style.COMPACT));
+    }
+
+    @Test
     void clicksCountForOneSecond() {
         Clicks clicks = new Clicks();
         UUID id = UUID.randomUUID();
