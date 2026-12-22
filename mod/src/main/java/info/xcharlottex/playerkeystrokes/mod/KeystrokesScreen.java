@@ -19,6 +19,9 @@ public final class KeystrokesScreen extends Screen {
     private static final int W = 150;
     private static final int ROW = 22;
 
+    // the HUD copy hides while this is open
+    static boolean open;
+
     private final Screen parent;
     private final KeystrokesConfig c = KeystrokesMod.config;
     private final KeysRenderer preview = new KeysRenderer();
@@ -34,6 +37,7 @@ public final class KeystrokesScreen extends Screen {
 
     @Override
     protected void init() {
+        open = true;
         int left = width / 2 - W - 2;
         int right = width / 2 + 2;
         addRenderableWidget(Button.builder(tab("Look", !layoutTab), b -> switchTab(false)).bounds(left, 20, W, 20).build());
@@ -215,13 +219,14 @@ public final class KeystrokesScreen extends Screen {
 
     @Override
     public void removed() {
+        open = false;
         c.save();
     }
 
     @Override
     public void onClose() {
         c.save();
-        minecraft.setScreen(parent);
+        minecraft.setScreenAndShow(parent);
     }
 
     private final class Slider extends AbstractSliderButton {

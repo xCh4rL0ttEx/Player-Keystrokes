@@ -40,7 +40,7 @@ public final class KeystrokesMod implements ClientModInitializer {
         HudElementRegistry.addLast(id("keys"), (graphics, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             // the settings screen draws its own copy
-            if (!config.enabled || mc.player == null || mc.screen instanceof KeystrokesScreen) return;
+            if (!config.enabled || mc.player == null || KeystrokesScreen.open) return;
             Options options = mc.options;
             long now = System.currentTimeMillis();
             left.update(options.keyAttack.isDown(), now);
@@ -90,7 +90,7 @@ public final class KeystrokesMod implements ClientModInitializer {
             config.save();
         }
         while (settings.consumeClick()) {
-            if (mc.screen == null) mc.setScreen(new KeystrokesScreen(null));
+            if (!KeystrokesScreen.open) mc.setScreenAndShow(new KeystrokesScreen(null));
         }
     }
 }
