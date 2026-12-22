@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public final class KeystrokesMod implements ClientModInitializer {
@@ -39,9 +38,9 @@ public final class KeystrokesMod implements ClientModInitializer {
         config = KeystrokesConfig.load();
         KeyMapping.Category category = KeyMapping.Category.register(id("main"));
         toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.playerkeystrokes.toggle", InputConstants.Type.KEYSYM, InputConstants.KEY_K, category));
+                "key.playerkeystrokes.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
         move = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.playerkeystrokes.move", InputConstants.Type.KEYSYM, InputConstants.KEY_J, category));
+                "key.playerkeystrokes.move", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         HudElementRegistry.addLast(id("keys"), (graphics, delta) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -96,16 +95,10 @@ public final class KeystrokesMod implements ClientModInitializer {
         while (toggle.consumeClick()) {
             config.enabled = !config.enabled;
             config.save();
-            say(mc, config.enabled ? "Keystrokes shown" : "Keystrokes hidden");
         }
         while (move.consumeClick()) {
             config.corner = (config.corner + 1) % KeystrokesConfig.CORNERS.length;
             config.save();
-            say(mc, "Keystrokes moved to " + KeystrokesConfig.CORNERS[config.corner].toLowerCase());
         }
-    }
-
-    private static void say(Minecraft mc, String message) {
-        if (mc.player != null) mc.player.displayClientMessage(Component.literal(message), true);
     }
 }
