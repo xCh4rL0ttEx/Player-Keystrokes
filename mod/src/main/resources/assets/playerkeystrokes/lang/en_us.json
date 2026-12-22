@@ -1,5 +1,6 @@
 {
   "key.category.playerkeystrokes.main": "Player Keystrokes",
   "key.playerkeystrokes.toggle": "Show or hide keystrokes",
-  "key.playerkeystrokes.move": "Move keystrokes to the next corner"
+  "key.playerkeystrokes.move": "Move keystrokes to the next corner",
+  "key.playerkeystrokes.settings": "Open keystrokes settings"
 }

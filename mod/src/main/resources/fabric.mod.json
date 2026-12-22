@@ -3,8 +3,10 @@
   "id": "playerkeystrokes",
   "version": "${version}",
   "name": "Player Keystrokes",
-  "description": "Shows your W, A, S, D, clicks and clicks per second on screen.",
-  "authors": ["xCh4rL0ttEx"],
+  "description": "Shows your keys, clicks and clicks per second on screen, with colours, see-through, size and placement you can change.",
+  "authors": [
+    "xCh4rL0ttEx"
+  ],
   "contact": {
     "homepage": "https://xcharlottex.info",
     "sources": "https://github.com/xCh4rL0ttEx/Player-Keystrokes"
@@ -12,12 +14,20 @@
   "license": "All rights reserved",
   "environment": "client",
   "entrypoints": {
-    "client": ["info.xcharlottex.playerkeystrokes.mod.KeystrokesMod"]
+    "client": [
+      "info.xcharlottex.playerkeystrokes.mod.KeystrokesMod"
+    ],
+    "modmenu": [
+      "info.xcharlottex.playerkeystrokes.mod.ModMenuScreen"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

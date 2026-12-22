@@ -13,21 +13,14 @@ import net.minecraft.resources.Identifier;
 public final class KeystrokesMod implements ClientModInitializer {
 
     static final String ID = "playerkeystrokes";
+    static KeystrokesConfig config;
 
-    private static final int KEY = 22;
-    private static final int GAP = 2;
-    private static final int WIDTH = KEY * 3 + GAP * 2;
-    private static final int MARGIN = 4;
-    private static final int UP = 0x80000000;
-    private static final int DOWN = 0xD0FFFFFF;
-    private static final int LIGHT = 0xFFFFFFFF;
-    private static final int DARK = 0xFF000000;
-
-    private KeystrokesConfig config;
+    private final KeysRenderer renderer = new KeysRenderer();
     private final ClickCounter left = new ClickCounter();
     private final ClickCounter right = new ClickCounter();
     private KeyMapping toggle;
     private KeyMapping move;
+    private KeyMapping settings;
 
     static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(ID, path);
@@ -41,53 +34,42 @@ public final class KeystrokesMod implements ClientModInitializer {
                 "key.playerkeystrokes.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
         move = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.playerkeystrokes.move", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
+        settings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.playerkeystrokes.settings", InputConstants.Type.KEYBOARD, InputConstants.KEY_O, category));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         HudElementRegistry.addLast(id("keys"), (graphics, delta) -> {
             Minecraft mc = Minecraft.getInstance();
-            if (!config.enabled || mc.player == null) return;
+            // the settings screen draws its own copy
+            if (!config.enabled || mc.player == null || mc.screen instanceof KeystrokesScreen) return;
             Options options = mc.options;
             long now = System.currentTimeMillis();
-            boolean lmb = options.keyAttack.isDown();
-            boolean rmb = options.keyUse.isDown();
-            left.update(lmb, now);
-            right.update(rmb, now);
-
-            int height = KEY * 3 + GAP * 2 + (config.showSpace ? GAP + 10 : 0);
-            int screenW = mc.getWindow().getGuiScaledWidth();
-            int screenH = mc.getWindow().getGuiScaledHeight();
-            int x = config.corner % 2 == 0 ? MARGIN : screenW - WIDTH - MARGIN;
-            int y = config.corner < 2 ? MARGIN : screenH - height - MARGIN;
-            var font = mc.font;
-
-            // one box: background, then the label in the middle
-            record Box(int x, int y, int w, int h, String label, String small, boolean down) {}
-            Box[] boxes = {
-                    new Box(x + KEY + GAP, y, KEY, KEY, "W", null, options.keyUp.isDown()),
-                    new Box(x, y + KEY + GAP, KEY, KEY, "A", null, options.keyLeft.isDown()),
-                    new Box(x + KEY + GAP, y + KEY + GAP, KEY, KEY, "S", null, options.keyDown.isDown()),
-                    new Box(x + (KEY + GAP) * 2, y + KEY + GAP, KEY, KEY, "D", null, options.keyRight.isDown()),
-                    new Box(x, y + (KEY + GAP) * 2, (WIDTH - GAP) / 2, KEY, "LMB",
-                            config.showCps ? left.cps() + " CPS" : null, lmb),
-                    new Box(x + (WIDTH - GAP) / 2 + GAP, y + (KEY + GAP) * 2, WIDTH - (WIDTH - GAP) / 2 - GAP, KEY, "RMB",
-                            config.showCps ? right.cps() + " CPS" : null, rmb),
-            };
-            for (Box box : boxes) {
-                graphics.fill(box.x(), box.y(), box.x() + box.w(), box.y() + box.h(), box.down() ? DOWN : UP);
-                int color = box.down() ? DARK : LIGHT;
-                int middle = box.x() + box.w() / 2;
-                if (box.small() == null) {
-                    graphics.text(font, box.label(), middle - font.width(box.label()) / 2, box.y() + (box.h() - 8) / 2, color, false);
-                } else {
-                    graphics.text(font, box.label(), middle - font.width(box.label()) / 2, box.y() + 2, color, false);
-                    graphics.text(font, box.small(), middle - font.width(box.small()) / 2, box.y() + 12, color, false);
+            left.update(options.keyAttack.isDown(), now);
+            right.update(options.keyUse.isDown(), now);
+            int[] at = KeysRenderer.position(config, graphics.guiWidth(), graphics.guiHeight());
+            renderer.draw(graphics, mc.font, config, new KeysRenderer.Input() {
+                public boolean down(String key) {
+                    return switch (key) {
+                        case "W" -> options.keyUp.isDown();
+                        case "A" -> options.keyLeft.isDown();
+                        case "S" -> options.keyDown.isDown();
+                        case "D" -> options.keyRight.isDown();
+                        case "LMB" -> options.keyAttack.isDown();
+                        case "RMB" -> options.keyUse.isDown();
+                        case "Shift" -> options.keyShift.isDown();
+                        case "Sprint" -> options.keySprint.isDown();
+                        case "Space" -> options.keyJump.isDown();
+                        default -> false;
+                    };
                 }
-            }
-            if (config.showSpace) {
-                int top = y + (KEY + GAP) * 3;
-                boolean jump = options.keyJump.isDown();
-                graphics.fill(x, top, x + WIDTH, top + 10, jump ? DOWN : UP);
-                graphics.fill(x + WIDTH / 2 - 10, top + 4, x + WIDTH / 2 + 10, top + 5, jump ? DARK : LIGHT);
-            }
+
+                public int leftCps() {
+                    return left.cps();
+                }
+
+                public int rightCps() {
+                    return right.cps();
+                }
+            }, at[0], at[1], now);
         });
     }
 
@@ -97,8 +79,18 @@ public final class KeystrokesMod implements ClientModInitializer {
             config.save();
         }
         while (move.consumeClick()) {
-            config.corner = (config.corner + 1) % KeystrokesConfig.CORNERS.length;
+            // corners go top left, top right, bottom right, bottom left
+            if (config.y < 0.5f) {
+                if (config.x < 0.5f) config.x = 1;
+                else config.y = 1;
+            } else {
+                if (config.x > 0.5f) config.x = 0;
+                else config.y = 0;
+            }
             config.save();
+        }
+        while (settings.consumeClick()) {
+            if (mc.screen == null) mc.setScreen(new KeystrokesScreen(null));
         }
     }
 }
